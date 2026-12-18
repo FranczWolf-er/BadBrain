@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4338ca">
+<title>BadBrain – příprava na autorizaci</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BadBrain">
+<style>
+:root{
+  --bg:#f4f5f8;--card:#fff;--ink:#161a2b;--mute:#5d6377;--line:#dcdfe8;
+  --acc:#4338ca;--acc-ink:#fff;--acc2:#e0e7ff;
+  --ok:#166534;--okbg:#dcfce7;--soon:#92400e;--soonbg:#fef3c7;--late:#991b1b;--latebg:#fee2e2;--danger:#b91c1c;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0f1120;--card:#181b2e;--ink:#e7e9f3;--mute:#a0a6bd;--line:#2b3048;
+  --acc:#818cf8;--acc-ink:#0f1120;--acc2:#262b52;
+  --ok:#86efac;--okbg:#14351f;--soon:#fcd34d;--soonbg:#3b2a0a;--late:#fca5a5;--latebg:#431414;--danger:#f87171;}
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+header{position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:var(--card);border-bottom:1px solid var(--line)}
+header .ttl{flex:1;min-width:0;font-weight:700;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .back{border:0;background:none;color:var(--acc);font:inherit;font-size:22px;padding:2px 6px 2px 0;cursor:pointer}
+.streak{font-size:13px;font-weight:700;color:var(--soon);background:var(--soonbg);border-radius:99px;padding:3px 9px;white-space:nowrap}
+.iconbtn{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 12px;font:inherit;cursor:pointer}
+main{max-width:680px;margin:0 auto;padding:12px 12px calc(84px + env(safe-area-inset-bottom))}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;min-width:0;border:0;background:none;color:var(--mute);font:inherit;font-size:11px;padding:8px 0 10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px}
+nav button b{font-size:19px;font-weight:400;line-height:1.2}
+nav button[aria-current=page]{color:var(--acc);font-weight:700;box-shadow:inset 0 3px 0 var(--acc)}
+h2{font-size:14px;margin:18px 2px 8px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.k{font-size:12px;color:var(--mute)}
+.v{font-size:22px;font-weight:700;margin-top:2px}
+.v small{font-size:13px;font-weight:500;color:var(--mute)}
+.sub{font-size:13px;color:var(--mute);margin-top:2px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:11px 14px;font:inherit;font-weight:600;cursor:pointer;text-align:center}
+.btn.primary{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.btn.danger{color:var(--danger);border-color:var(--danger)}
+.btn:disabled{opacity:.45;cursor:default}
+.actions .btn{flex:1;white-space:nowrap}
+.list{display:flex;flex-direction:column;gap:6px}
+.row{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink);font:inherit;cursor:pointer}
+.row .r1{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.row .r2{font-size:13px;color:var(--mute);margin-top:2px}
+.num{color:var(--mute);font-variant-numeric:tabular-nums;margin-right:6px}
+.chip{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;white-space:nowrap}
+.chip.ok{background:var(--okbg);color:var(--ok)}.chip.soon{background:var(--soonbg);color:var(--soon)}.chip.late{background:var(--latebg);color:var(--late)}.chip.acc{background:var(--acc2);color:var(--acc)}.chip.mute{background:var(--line);color:var(--mute)}
+.empty{color:var(--mute);text-align:center;padding:22px 10px;background:var(--card);border:1px dashed var(--line);border-radius:12px}
+.banner{background:var(--soonbg);color:var(--soon);border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:10px}
+.pbar{height:8px;background:var(--line);border-radius:4px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--acc)}
+.pbar.ok i{background:var(--ok)}
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar{display:grid;grid-template-columns:1fr 46px;gap:4px 8px;align-items:center;font-size:13px}
+.bar .pbar{grid-column:1/3}
+.sec{margin-top:6px}
+.sec summary{list-style:none;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;justify-content:space-between;gap:10px;align-items:center;font-weight:700}
+.sec summary::-webkit-details-marker{display:none}
+.sec[open] summary{border-radius:12px 12px 0 0}
+.sec .list{border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px;padding:6px;background:var(--bg)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:var(--line);vertical-align:1px}
+.dot.read{background:var(--acc)}.dot.good{background:var(--ok)}
+input,textarea,select{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+textarea{min-height:140px}
+textarea.code{font:12px/1.35 ui-monospace,monospace}
+label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
+.chk{display:flex;align-items:center;gap:10px;margin-top:12px;color:var(--ink);font-size:15px}
+.chk input{width:22px;height:22px;flex:none}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:10px 0}
+.seg button{flex:1;border:0;background:var(--card);color:var(--mute);font:inherit;font-weight:600;padding:10px 4px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink)}
+/* teorie */
+.md{font-size:16px;line-height:1.55}
+.md h3{font-size:18px;margin:20px 0 6px}.md h4{font-size:16px;margin:16px 0 4px}
+.md p{margin:8px 0}.md ul,.md ol{margin:6px 0;padding-left:22px}.md li{margin:4px 0}
+.md table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0;display:block;overflow-x:auto}
+.md th,.md td{border:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top}
+.md th{background:var(--bg)}
+.md blockquote{margin:10px 0;padding:8px 12px;background:var(--acc2);border-left:4px solid var(--acc);border-radius:6px}
+.md blockquote p{margin:2px 0}
+.md code{font:14px ui-monospace,monospace;background:var(--bg);padding:1px 4px;border-radius:4px}
+.md .key{background:var(--okbg);border-radius:10px;padding:2px 12px 6px;margin-top:14px}
+mark{background:#fde68a;color:inherit;border-radius:3px}
+/* kvíz */
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:10px}
+.qtopic{font-size:12px;color:var(--mute);margin-bottom:8px}
+.qtext{font-size:18px;font-weight:600;line-height:1.4}
+.opts{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.opt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:12px;font:inherit;cursor:pointer}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--danger);background:var(--latebg)}
+.ans{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+.rate{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px}
+.rate .btn{padding:12px 4px}
+.rate .r0{color:var(--late);border-color:var(--late)}.rate .r1{color:var(--soon);border-color:var(--soon)}.rate .r2{color:var(--ok);border-color:var(--ok)}
+.tabs{display:flex;gap:6px;margin:4px 0 10px;overflow-x:auto}
+.tabs button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:7px 14px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+.tabs button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.big{font-size:40px;font-weight:800;text-align:center;margin:8px 0}
+.center{text-align:center}
+.timer{font-variant-numeric:tabular-nums;font-size:28px;font-weight:700;text-align:center;margin:8px 0}
+.foot{font-size:12px;color:var(--mute);text-align:center;margin:24px 0 8px}
+.toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;max-width:90vw}
+</style>
+</head>
+<body>
+<header id="hdr"></header>
+<main id="main"></main>
+<nav id="nav"></nav>
+
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const APP_VERSION='1.0';
+
+/* ---------- oblasti okruhů ---------- */
+const SECTIONS=[
+  {id:'MO',file:'content/MO.md',title:'Mosty – obecná témata'},
+  {id:'BM',file:'content/BM.md',title:'Betonové mosty'},
+  {id:'OM',file:'content/OM.md',title:'Ocelové a spřažené mosty'},
+  {id:'IK',file:'content/IK.md',title:'Inženýrské konstrukce – obecná témata'},
+  {id:'BZ',file:'content/BZ.md',title:'Betonové a zděné konstrukce'},
+  {id:'OD',file:'content/OD.md',title:'Ocelové, ocelobetonové a dřevěné konstrukce'}
+];
+
+/* ---------- úložiště ---------- */
+const KEY='badbrain.v1';
+function loadDb(){try{const s=localStorage.getItem(KEY);if(s)return JSON.parse(s);}catch(e){}return null;}
+let db=loadDb()||{};
+db.v=1;db.cards=db.cards||{};db.read=db.read||{};db.notes=db.notes||{};db.days=db.days||{};db.exams=db.exams||[];
+db.settings=Object.assign({newPerDay:10,onlyRead:true,order:SECTIONS.map(s=>s.id),off:[],examMin:10},db.settings||{});
+db.custom=db.custom||'';
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){toast('Nepodařilo se uložit data.');}}
+
+/* ---------- datum ---------- */
+const dayNo=(d=new Date())=>Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5);
+const today=()=>dayNo();
+const dayIso=n=>new Date(n*864e5).toISOString().slice(0,10);
+const fday=n=>{const d=new Date(n*864e5);return d.getUTCDate()+'. '+(d.getUTCMonth()+1)+'.';};
+
+/* ---------- parser obsahu ---------- */
+function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36);}
+function parseContent(text,secId){
+  const topics=[];let t=null,mode='th',block=[];
+  const flush=()=>{if(!t||!block.length)return;const q=parseQ(block,t);if(q)t.q.push(q);block=[];};
+  for(const raw of text.replace(/\r/g,'').split('\n')){
+    const m=raw.match(/^##\s+([A-Z]{2,3}-\d+)\s*\|\s*(.+)$/);
+    if(m){flush();t={id:m[1],sec:secId,n:+m[1].split('-')[1],title:m[2].trim(),th:[],q:[]};topics.push(t);mode='th';continue;}
+    if(!t)continue;
+    if(/^@otazky\s*$/i.test(raw)){mode='q';continue;}
+    if(mode==='th'){t.th.push(raw);continue;}
+    if(!raw.trim()){flush();continue;}
+    if(/^(Q|MC):/.test(raw))flush();
+    block.push(raw);
+  }
+  flush();
+  topics.forEach(x=>{x.theory=x.th.join('\n').trim();delete x.th;x.text=x.theory.toLowerCase();});
+  return topics;
+}
+function parseQ(lines,t){
+  const first=lines[0];
+  if(first.startsWith('Q:')){
+    let q=first.slice(2).trim(),a=[],inA=false;
+    for(const l of lines.slice(1)){if(l.startsWith('A:')){inA=true;a.push(l.slice(2).trim());}else if(inA)a.push(l);else q+=' '+l.trim();}
+    return {id:t.id+':'+hash(q),tid:t.id,type:'open',q,a:a.join('\n').trim()};
+  }
+  if(first.startsWith('MC:')){
+    let q=first.slice(3).trim(),o=[],c=-1,e=[],inE=false;
+    for(const l of lines.slice(1)){
+      if(inE){e.push(l);continue;}
+      if(/^\+\s/.test(l)){c=o.length;o.push(l.slice(2).trim());}
+      else if(/^-\s/.test(l))o.push(l.slice(2).trim());
+      else if(l.startsWith('E:')){inE=true;e.push(l.slice(2).trim());}
+      else if(!o.length)q+=' '+l.trim();
+    }
+    if(c<0||o.length<2)return null;
+    return {id:t.id+':'+hash(q),tid:t.id,type:'mc',q,o,c,e:e.join('\n').trim()};
+  }
+  return null;
+}
+
+/* ---------- markdown (jednoduchý) ---------- */
+function inl(s){
+  return esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/(^|[\s(])\*([^*\s][^*]*)\*/g,'$1<i>$2</i>');
+}
+function md(src,hl){
+  const L=String(src||'').split('\n'),out=[];let i=0;
+  const isTbl=l=>/^\s*\|/.test(l);
+  while(i<L.length){
+    const l=L[i];
+    if(!l.trim()){i++;continue;}
+    let m;
+    if((m=l.match(/^(#{3,4})\s+(.*)$/))){
+      const lvl=m[1].length;const txt=m[2];
+      if(lvl===3&&/^kl[ií]čov[ée] body/i.test(txt)){ // zvýrazněný blok
+        const inner=[];i++;while(i<L.length&&!/^#{3}\s/.test(L[i])){inner.push(L[i]);i++;}
+        out.push('<div class="key"><h4>'+inl(txt)+'</h4>'+md(inner.join('\n'))+'</div>');continue;
+      }
+      out.push('<h'+lvl+'>'+inl(txt)+'</h'+lvl+'>');i++;continue;
+    }
+    if(/^>\s?/.test(l)){const b=[];while(i<L.length&&/^>\s?/.test(L[i])){b.push(L[i].replace(/^>\s?/,''));i++;}out.push('<blockquote>'+md(b.join('\n'))+'</blockquote>');continue;}
+    if(isTbl(l)){
+      const rows=[];while(i<L.length&&isTbl(L[i])){rows.push(L[i]);i++;}
+      const cells=r=>r.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim());
+      let h='<table>';rows.forEach((r,k)=>{if(/^\s*\|[\s:|-]+\|\s*$/.test(r))return;const tag=k===0?'th':'td';h+='<tr>'+cells(r).map(c=>'<'+tag+'>'+inl(c)+'</'+tag+'>').join('')+'</tr>';});
+      out.push(h+'</table>');continue;
+    }
+    if(/^\s*([-*]|\d+\.)\s/.test(l)){
+      const ord=/^\s*\d+\./.test(l);const items=[];
+      while(i<L.length&&(/^\s*([-*]|\d+\.)\s/.test(L[i])||(/^\s{2,}\S/.test(L[i])&&items.length))){
+        const x=L[i];
+        if(/^\s{2,}([-*]|\d+\.)\s/.test(x)&&items.length){const last=items[items.length-1];(last.sub=last.sub||[]).push(x.replace(/^\s+([-*]|\d+\.)\s/,''));}
+        else if(/^\s*([-*]|\d+\.)\s/.test(x))items.push({t:x.replace(/^\s*([-*]|\d+\.)\s/,'')});
+        else items[items.length-1].t+=' '+x.trim();
+        i++;
+      }
+      const tg=ord?'ol':'ul';
+      out.push('<'+tg+'>'+items.map(it=>'<li>'+inl(it.t)+(it.sub?'<ul>'+it.sub.map(s=>'<li>'+inl(s)+'</li>').join('')+'</ul>':'')+'</li>').join('')+'</'+tg+'>');continue;
+    }
+    const p=[];while(i<L.length&&L[i].trim()&&!/^(#{3,4}\s|>|\s*\||\s*([-*]|\d+\.)\s)/.test(L[i])){p.push(L[i].trim());i++;}
+    out.push('<p>'+inl(p.join(' '))+'</p>');
+  }
+  let h=out.join('');
+  if(hl){const re=new RegExp('('+hl.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');h=h.replace(/>([^<]+)</g,(a,b)=>'>'+b.replace(re,'<mark>$1</mark>')+'<');}
+  return h;
+}
+
+/* ---------- data ---------- */
+let TOPICS=[],TMAP={},CARDS=[],CMAP={},loaded=false,loadErr='';
+async function loadContent(){
+  const res=await Promise.all(SECTIONS.map(s=>fetch(s.file,{cache:'no-cache'}).then(r=>r.ok?r.text():'').catch(()=>'')));
+  const all=[];
+  res.forEach((txt,k)=>{if(!txt)loadErr='Některé okruhy se nepodařilo načíst (jsi offline poprvé?).';all.push(...parseContent(txt,SECTIONS[k].id));});
+  if(db.custom.trim())all.push(...parseContent(db.custom,'VL'));
+  TOPICS=all;TMAP={};CARDS=[];CMAP={};
+  all.forEach(t=>{TMAP[t.id]=t;t.q.forEach(q=>{if(!CMAP[q.id]){CARDS.push(q);CMAP[q.id]=q;}});});
+  loaded=true;
+}
+const secTitle=id=>id==='VL'?'Vlastní podklady':(SECTIONS.find(s=>s.id===id)||{}).title||id;
+function secList(){const l=db.settings.order.filter(id=>SECTIONS.some(s=>s.id===id));SECTIONS.forEach(s=>{if(!l.includes(s.id))l.push(s.id);});if(TOPICS.some(t=>t.sec==='VL'))l.unshift('VL');return l;}
+const activeSecs=()=>secList().filter(id=>!db.settings.off.includes(id));
+const topicsOf=sec=>TOPICS.filter(t=>t.sec===sec);
+const hasTheory=t=>t.theory.length>40;
+
+/* ---------- opakování (zjednodušené SM-2) ---------- */
+function st(id){return db.cards[id];}
+function grade(id,g){ // g: 0 nevím, 1 částečně, 2 umím
+  const T=today();let c=db.cards[id]||{i:0,e:2.5,r:0,l:0,d:T};
+  c.n=(c.n||0)+1;c.ok=(c.ok||0)+(g===2?1:0);c.s=Date.now();
+  if(g===0){c.l++;c.r=0;c.e=Math.max(1.3,c.e-0.2);c.i=1;}
+  else if(g===1){c.e=Math.max(1.3,c.e-0.15);c.i=Math.max(1,Math.round((c.i||1)*1.2));c.r++;}
+  else{c.r++;c.i=c.r===1?1:(c.r===2?3:Math.round(c.i*c.e));}
+  c.i=Math.min(c.i,180);c.d=T+c.i;db.cards[id]=c;
+  const d=db.days[T]||(db.days[T]={n:0,ok:0,nw:0});d.n++;if(g===2)d.ok++;if(c.n===1)d.nw++;
+  persist();
+}
+const known=id=>{const c=st(id);return c&&c.i>=7;};
+function dueCards(){const T=today();return CARDS.filter(q=>{const c=st(q.id);return c&&c.d<=T&&activeSecs().includes(TMAP[q.tid].sec);}).sort((a,b)=>st(a.id).d-st(b.id).d);}
+function newPool(){
+  const out=[];for(const sec of activeSecs())for(const t of topicsOf(sec)){if(db.settings.onlyRead&&!db.read[t.id])continue;t.q.forEach(q=>{if(!st(q.id))out.push(q);});}
+  return out;
+}
+function newLeftToday(){const d=db.days[today()];return Math.max(0,db.settings.newPerDay-(d?d.nw:0));}
+function nextUnread(){for(const sec of activeSecs())for(const t of topicsOf(sec))if(!db.read[t.id]&&hasTheory(t))return t;return null;}
+function streak(){let n=0,T=today();if(!db.days[T])T--;while(db.days[T]&&db.days[T].n>0){n++;T--;}return n;}
+function topicMastery(t){if(!t.q.length)return null;return t.q.filter(q=>known(q.id)).length/t.q.length;}
+
+/* ---------- UI základ ---------- */
+let view='today',param=null,hist=[];
+function go(v,p,push=true){if(push&&(v!==view||p!==param))hist.push([view,param]);view=v;param=p;render();window.scrollTo(0,0);}
+function back(){const h=hist.pop();if(h){view=h[0];param=h[1];}else{view='today';param=null;}render();}
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2200);}
+const TABS=[['today','Dnes','☀'],['topics','Okruhy','📚'],['exam','Zkouška','🎓'],['stats','Přehled','📈']];
+function header(title,canBack){
+  const s=streak();
+  $('#hdr').innerHTML=(canBack?'<button class="back" data-act="back" aria-label="Zpět">‹</button>':'')+'<div class="ttl">'+esc(title)+'</div>'+(s?'<span class="streak" title="Dní v řadě">🔥 '+s+'</span>':'')+'<button class="iconbtn" data-act="settings" aria-label="Nastavení">⚙</button>';
+}
+function navbar(){const root=({topic:'topics',quiz:quiz&&quiz.from||'today',settings:'today',examrun:'exam'})[view]||view;
+  $('#nav').innerHTML=TABS.map(t=>'<button data-tab="'+t[0]+'"'+(root===t[0]?' aria-current="page"':'')+'><b>'+t[2]+'</b>'+t[1]+'</button>').join('');}
+function render(){
+  navbar();
+  if(!loaded){header('BadBrain');$('#main').innerHTML='<div class="empty">Načítám okruhy…</div>';return;}
+  ({today:vToday,topics:vTopics,topic:vTopic,quiz:vQuiz,exam:vExam,examrun:vExamRun,stats:vStats,settings:vSettings})[view]();
+}
+
+/* ---------- Dnes ---------- */
+function vToday(){
+  header('BadBrain');
+  const due=dueCards().length,nl=newLeftToday(),pool=newPool().length,nw=Math.min(nl,pool);
+  const d=db.days[today()]||{n:0,ok:0};
+  const un=nextUnread();
+  let h='';
+  if(loadErr)h+='<div class="banner">'+esc(loadErr)+'</div>';
+  h+='<div class="grid3"><div class="card"><div class="k">K opakování</div><div class="v">'+due+'</div></div><div class="card"><div class="k">Nové dnes</div><div class="v">'+nw+'</div></div><div class="card"><div class="k">Dnes zodpovězeno</div><div class="v">'+d.n+'</div></div></div>';
+  h+='<div class="actions"><button class="btn primary" data-act="daily"'+(due+nw?'':' disabled')+'>'+(due+nw?'▶ Spustit denní dávku ('+(due+nw)+')':(db.settings.onlyRead&&!pool?'Nejdřív si přečti téma níže':'Na dnes hotovo ✓'))+'</button></div>';
+  if(!due&&!nw){
+    if(db.settings.onlyRead&&!pool)h+='<div class="banner">Nové otázky se berou z přečtených témat. Přečti si téma níže a pak se nech vyzkoušet.</div>';
+    else if(!nl&&pool)h+='<div class="sub center">Denní limit nových otázek je vyčerpaný. Můžeš si přidat další várku.</div><div class="actions"><button class="btn" data-act="extra">+ Dalších 10 nových</button></div>';
+  }
+  h+='<h2>Dnešní téma ke čtení</h2>';
+  if(un){const m=topicMastery(un);h+='<button class="row" data-topic="'+un.id+'"><div class="r1"><b><span class="num">'+un.id+'</span>'+esc(un.title)+'</b></div><div class="r2">'+esc(secTitle(un.sec))+' · '+un.q.length+' otázek</div></button>';}
+  else h+='<div class="empty">Všechna dostupná témata máš přečtená. 👏</div>';
+  // slabá témata
+  const weak=TOPICS.filter(t=>db.read[t.id]&&t.q.length).map(t=>{let n=0,ok=0;t.q.forEach(q=>{const c=st(q.id);if(c){n+=c.n||0;ok+=c.ok||0;}});return {t,n,r:n?ok/n:1};}).filter(x=>x.n>=3&&x.r<0.7).sort((a,b)=>a.r-b.r).slice(0,4);
+  if(weak.length){h+='<h2>Nejslabší témata</h2><div class="list">'+weak.map(x=>'<button class="row" data-topic="'+x.t.id+'"><div class="r1"><span><span class="num">'+x.t.id+'</span>'+esc(x.t.title)+'</span><span class="chip late">'+Math.round(x.r*100)+' %</span></div></button>').join('')+'</div>';}
+  h+='<h2>Rychlé zkoušení</h2><div class="actions"><button class="btn" data-act="randtest">Test 20 otázek</button><button class="btn" data-act="mistakes">Moje chyby</button></div>';
+  h+='<div class="foot">Celkem '+TOPICS.length+' témat · '+CARDS.length+' otázek · '+Object.keys(db.read).length+' přečteno</div>';
+  $('#main').innerHTML=h;
+}
+
+/* ---------- Okruhy ---------- */
+let search='';
+function vTopics(){
+  header('Okruhy');
+  let h='<input id="search" type="search" placeholder="Hledat v tématech a teorii…" value="'+esc(search)+'" autocomplete="off">';
+  const q=search.trim().toLowerCase();
+  if(q){
+    const hits=TOPICS.filter(t=>t.title.toLowerCase().includes(q)||t.text.includes(q));
+    h+='<h2>Výsledky ('+hits.length+')</h2><div class="list">'+(hits.map(t=>{const k=t.text.indexOf(q);const sn=k>=0?t.theory.slice(Math.max(0,k-40),k+80).replace(/[#*|>`]/g,''):'';return '<button class="row" data-topic="'+t.id+'"><div class="r1"><span><span class="num">'+t.id+'</span>'+esc(t.title)+'</span></div>'+(sn?'<div class="r2">…'+esc(sn)+'…</div>':'')+'</button>';}).join('')||'<div class="empty">Nic nenalezeno.</div>')+'</div>';
+  }else{
+    for(const sec of secList()){
+      const ts=topicsOf(sec);if(!ts.length)continue;
+      const rd=ts.filter(t=>db.read[t.id]).length,off=db.settings.off.includes(sec);
+      h+='<details class="sec"'+(openSec===sec?' open':'')+' data-sec="'+sec+'"><summary><span>'+esc(secTitle(sec))+(off?' <span class="chip mute">vypnuto</span>':'')+'</span><span class="chip acc">'+rd+'/'+ts.length+'</span></summary><div class="list">';
+      h+=ts.map(t=>{const m=topicMastery(t);const cls=m!=null&&m>=.8?'good':(db.read[t.id]?'read':'');
+        return '<button class="row" data-topic="'+t.id+'"><div class="r1"><span><span class="dot '+cls+'"></span><span class="num">'+t.n+'</span>'+esc(t.title)+'</span>'+(m!=null&&m>0?'<span class="chip '+(m>=.8?'ok':'soon')+'">'+Math.round(m*100)+' %</span>':'')+'</div>'+(hasTheory(t)?'':'<div class="r2">teorie se připravuje</div>')+'</button>';}).join('');
+      h+='</div></details>';
+    }
+    h+='<div class="sub" style="margin-top:12px"><span class="dot read"></span>přečteno <span class="dot good" style="margin-left:12px"></span>umíš (≥ 80 % otázek)</div>';
+  }
+  $('#main').innerHTML=h;
+  const s=$('#search');s.addEventListener('input',()=>{search=s.value;const pos=s.selectionStart;vTopics();const n=$('#search');n.focus();n.setSelectionRange(pos,pos);});
+  document.querySelectorAll('details.sec').forEach(d=>d.addEventListener('toggle',()=>{if(d.open){openSec=d.dataset.sec;document.querySelectorAll('details.sec').forEach(o=>{if(o!==d)o.open=false;});}else if(openSec===d.dataset.sec)openSec=null;}));
+}
+let openSec=null,topicTab='th';
+function vTopic(){
+  const t=TMAP[param];if(!t){back();return;}
+  header(t.id+' '+t.title,true);
+  let h='<div class="sub">'+esc(secTitle(t.sec))+'</div><div style="font-size:20px;font-weight:700;margin:4px 0 8px">'+esc(t.title)+'</div>';
+  h+='<div class="tabs"><button data-ttab="th" aria-pressed="'+(topicTab==='th')+'">Teorie</button><button data-ttab="q" aria-pressed="'+(topicTab==='q')+'">Otázky ('+t.q.length+')</button><button data-ttab="n" aria-pressed="'+(topicTab==='n')+'">Poznámky'+(db.notes[t.id]?' ✎':'')+'</button></div>';
+  if(topicTab==='th'){
+    h+=hasTheory(t)?'<div class="md card">'+md(t.theory,search.trim())+'</div>':'<div class="empty">Teorie k tomuto tématu se připravuje.</div>';
+    h+='<div class="actions">'+(db.read[t.id]?'<button class="btn" data-act="unread">✓ Přečteno</button>':'<button class="btn primary" data-act="markread">Označit jako přečtené</button>')+(t.q.length?'<button class="btn'+(db.read[t.id]?' primary':'')+'" data-act="topicquiz">Zkoušej mě ('+t.q.length+')</button>':'')+'</div>';
+  }else if(topicTab==='q'){
+    h+=t.q.length?'<div class="list">'+t.q.map((q,k)=>{const c=st(q.id);const chip=!c?'<span class="chip mute">nové</span>':(c.i>=7?'<span class="chip ok">umíš</span>':(c.l?'<span class="chip late">chyby '+c.l+'</span>':'<span class="chip soon">učíš se</span>'));
+      return '<details class="card"><summary style="cursor:pointer;display:flex;justify-content:space-between;gap:8px"><span>'+(k+1)+'. '+esc(q.q)+'</span>'+chip+'</summary><div class="md ans">'+(q.type==='mc'?'<p><b>'+esc(q.o[q.c])+'</b></p>'+md(q.e):md(q.a))+'</div></details>';}).join('')+'</div>':'<div class="empty">K tématu zatím nejsou otázky.</div>';
+    if(t.q.length)h+='<div class="actions"><button class="btn primary" data-act="topicquiz">Zkoušej mě z tématu</button></div>';
+  }else{
+    h+='<textarea id="note" placeholder="Vlastní poznámky, čísla článků norem, odkazy na podklady…" style="min-height:260px">'+esc(db.notes[t.id]||'')+'</textarea><div class="sub">Ukládá se automaticky.</div>';
+  }
+  $('#main').innerHTML=h;
+  const n=$('#note');if(n)n.addEventListener('input',()=>{if(n.value.trim())db.notes[t.id]=n.value;else delete db.notes[t.id];persist();});
+}
+
+/* ---------- kvíz ---------- */
+let quiz=null;
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function startQuiz(list,title,opt={}){
+  if(!list.length){toast('Žádné otázky k zobrazení.');return;}
+  quiz={list:list.map(q=>q.id),pos:0,title,srs:opt.srs!==false,from:view==='topic'?'topics':view,stage:'q',res:{n:0,ok:0,part:0},seen:{},order:null,picked:null,test:!!opt.test};
+  go('quiz');
+}
+function curQ(){return CMAP[quiz.list[quiz.pos]];}
+function vQuiz(){
+  if(!quiz){back();return;}
+  header(quiz.title,true);
+  const total=quiz.list.length;
+  if(quiz.pos>=total){
+    const r=quiz.res,pct=r.n?Math.round((r.ok+r.part*0.5)/r.n*100):0;
+    let h='<div class="qcard center"><div class="k">Hotovo</div><div class="big">'+pct+' %</div><div class="sub">'+r.ok+' správně · '+r.part+' částečně · '+(r.n-r.ok-r.part)+' špatně</div>';
+    if(quiz.test)h+='<div class="sub" style="margin-top:6px">'+(pct>=75?'Tímhle tempem test zvládneš. ✓':'Zatím pod 75 %. Projdi si chyby a teorii.')+'</div>';
+    h+='</div>';
+    const wrong=Object.keys(quiz.seen).filter(id=>quiz.seen[id]===0).map(id=>CMAP[id]);
+    if(wrong.length)h+='<h2>K procvičení</h2><div class="list">'+[...new Set(wrong.map(q=>q.tid))].map(tid=>'<button class="row" data-topic="'+tid+'"><span class="num">'+tid+'</span>'+esc(TMAP[tid].title)+'</button>').join('')+'</div>';
+    h+='<div class="actions"><button class="btn primary" data-act="quizdone">Zpět</button></div>';
+    $('#main').innerHTML=h;return;
+  }
+  const q=curQ(),t=TMAP[q.tid];
+  let h='<div class="pbar"><i style="width:'+(quiz.pos/total*100)+'%"></i></div><div class="sub" style="margin-top:4px">'+(quiz.pos+1)+' / '+total+'</div>';
+  h+='<div class="qcard"><div class="qtopic">'+esc(t.id+' · '+t.title)+'</div><div class="qtext">'+esc(q.q)+'</div>';
+  if(q.type==='mc'){
+    if(!quiz.order)quiz.order=shuffle(q.o.map((_,k)=>k));
+    h+='<div class="opts">'+quiz.order.map(k=>{let cls='';if(quiz.picked!=null){if(k===q.c)cls=' right';else if(k===quiz.picked)cls=' wrong';}return '<button class="opt'+cls+'" data-opt="'+k+'"'+(quiz.picked!=null?' disabled':'')+'>'+esc(q.o[k])+'</button>';}).join('')+'</div>';
+    if(quiz.picked!=null){h+=(q.e?'<div class="ans md">'+md(q.e)+'</div>':'')+'<div class="actions"><button class="btn primary" data-act="qnext">Další ›</button></div>';}
+  }else{
+    if(quiz.stage==='q')h+='<div class="sub" style="margin-top:12px">Odpověz si nahlas nebo na papír, pak si odpověď zobraz.</div><div class="actions"><button class="btn primary" data-act="reveal">Ukázat odpověď</button></div>';
+    else h+='<div class="ans md">'+md(q.a)+'</div><div class="rate"><button class="btn r0" data-rate="0">Nevím</button><button class="btn r1" data-rate="1">Částečně</button><button class="btn r2" data-rate="2">Umím</button></div>';
+  }
+  h+='</div><div class="actions"><button class="btn" data-act="opentopic">Teorie k tématu</button></div>';
+  $('#main').innerHTML=h;
+}
+function answer(g){
+  const q=curQ();
+  if(!(q.id in quiz.seen)){quiz.res.n++;if(g===2)quiz.res.ok++;else if(g===1)quiz.res.part++;quiz.seen[q.id]=g;}
+  if(quiz.srs)grade(q.id,g);
+  else{const T=today();const d=db.days[T]||(db.days[T]={n:0,ok:0,nw:0});d.n++;if(g===2)d.ok++;persist();}
+  if(g===0&&!quiz.test){const at=Math.min(quiz.list.length,quiz.pos+4);quiz.list.splice(at,0,q.id);} // chybná se vrátí za chvíli
+}
+function nextQ(){quiz.pos++;quiz.stage='q';quiz.order=null;quiz.picked=null;render();window.scrollTo(0,0);}
+
+/* ---------- Zkouška nanečisto ---------- */
+let exam=null,timerH=null;
+function vExam(){
+  header('Zkouška nanečisto');
+  let h='<div class="card"><b>Ústní část</b><div class="sub">Vylosuje 3 témata z různých oblastí (vždy aspoň jedno mostní). Na každé si připrav odpověď, pak porovnej s teorií a ohodnoť se.</div>';
+  h+='<label>Čas na přípravu jednoho tématu</label><div class="seg">'+[0,5,10,15].map(m=>'<button data-exmin="'+m+'" aria-pressed="'+(db.settings.examMin===m)+'">'+(m?m+' min':'bez času')+'</button>').join('')+'</div>';
+  h+='<div class="actions"><button class="btn primary" data-act="examstart">🎲 Vylosovat otázky</button></div></div>';
+  h+='<div class="card" style="margin-top:10px"><b>Písemný test</b><div class="sub">30 výběrových otázek napříč okruhy, bez opakování podle SRS. Cíl 75 %.</div><div class="actions"><button class="btn" data-act="writtentest">Spustit test (30)</button></div></div>';
+  if(db.exams.length){
+    h+='<h2>Historie</h2><div class="list">'+db.exams.slice(-15).reverse().map(e=>'<div class="row"><div class="r1"><span>'+esc(e.date)+' · '+(e.kind==='test'?'test':'ústní')+'</span><span class="chip '+(e.score>=75?'ok':(e.score>=50?'soon':'late'))+'">'+e.score+' %</span></div><div class="r2">'+esc(e.topics||'')+'</div></div>').join('')+'</div>';
+  }
+  $('#main').innerHTML=h;
+}
+function drawExam(){
+  const bridge=['MO','BM','OM'],other=['IK','BZ','OD'];
+  const pick=secs=>{const ts=TOPICS.filter(t=>secs.includes(t.sec)&&hasTheory(t));return ts.length?ts[Math.floor(Math.random()*ts.length)]:null;};
+  const b=shuffle(bridge);const chosen=[pick([b[0]]),pick([b[1]]),pick(shuffle(other).slice(0,1))].filter(Boolean);
+  const uniq=[...new Map(chosen.map(t=>[t.id,t])).values()];
+  if(!uniq.length){toast('Zatím není dost témat s teorií.');return;}
+  exam={topics:uniq.map(t=>t.id),i:0,stage:'prep',scores:[],t0:Date.now()};
+  go('examrun');
+}
+function vExamRun(){
+  if(!exam){back();return;}
+  clearInterval(timerH);
+  header('Zkouška nanečisto',true);
+  if(exam.i>=exam.topics.length){
+    const sc=Math.round(exam.scores.reduce((a,b)=>a+b,0)/exam.scores.length*25);
+    let h='<div class="qcard center"><div class="k">Výsledek ústní části</div><div class="big">'+sc+' %</div></div><div class="list" style="margin-top:10px">'+exam.topics.map((id,k)=>'<button class="row" data-topic="'+id+'"><div class="r1"><span><span class="num">'+id+'</span>'+esc(TMAP[id].title)+'</span><span class="chip acc">'+['0','1','2','3','4'][exam.scores[k]]+'/4</span></div></button>').join('')+'</div><div class="actions"><button class="btn primary" data-act="examclose">Hotovo</button></div>';
+    if(!exam.saved){db.exams.push({date:new Date().toLocaleDateString('cs-CZ'),kind:'oral',score:sc,topics:exam.topics.join(', ')});exam.saved=true;persist();}
+    $('#main').innerHTML=h;return;
+  }
+  const t=TMAP[exam.topics[exam.i]];
+  let h='<div class="sub">Otázka '+(exam.i+1)+' z '+exam.topics.length+' · '+esc(secTitle(t.sec))+'</div><div class="qcard"><div class="qtext" style="font-size:20px">'+esc(t.title)+'</div>';
+  if(exam.stage==='prep'){
+    h+=db.settings.examMin?'<div class="timer" id="timer"></div>':'';
+    h+='<div class="sub">Promysli osnovu: definice, rozdělení, zásady návrhu, normy a předpisy, provádění, typické chyby a příklad z praxe.</div><div class="actions"><button class="btn primary" data-act="examreveal">Ukázat teorii a ohodnotit</button></div>';
+  }else{
+    h+='<div class="md ans">'+md(t.theory)+'</div><div class="k" style="margin-top:12px">Jak bys odpověděl u komise?</div><div class="rate" style="grid-template-columns:repeat(5,1fr)">'+[0,1,2,3,4].map(s=>'<button class="btn" data-exscore="'+s+'">'+s+'</button>').join('')+'</div><div class="sub">0 = vůbec, 4 = výborně a s jistotou</div>';
+  }
+  h+='</div>';
+  $('#main').innerHTML=h;
+  if(exam.stage==='prep'&&db.settings.examMin){
+    const end=(exam.tStart||(exam.tStart=Date.now()))+db.settings.examMin*6e4;
+    const tick=()=>{const el=$('#timer');if(!el){clearInterval(timerH);return;}const s=Math.max(0,Math.round((end-Date.now())/1000));el.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(!s){el.style.color='var(--danger)';clearInterval(timerH);if(navigator.vibrate)navigator.vibrate(300);}};
+    tick();timerH=setInterval(tick,1000);
+  }
+}
+
+/* ---------- Přehled ---------- */
+function vStats(){
+  header('Přehled');
+  const T=today();let h='';
+  const total=CARDS.length,seen=CARDS.filter(q=>st(q.id)).length,kn=CARDS.filter(q=>known(q.id)).length;
+  let n7=0,ok7=0;for(let d=T-6;d<=T;d++){const x=db.days[d];if(x){n7+=x.n;ok7+=x.ok;}}
+  h+='<div class="grid"><div class="card"><div class="k">Umíš otázek</div><div class="v">'+kn+' <small>/ '+total+'</small></div></div><div class="card"><div class="k">Rozpracováno</div><div class="v">'+(seen-kn)+'</div></div><div class="card"><div class="k">Úspěšnost 7 dní</div><div class="v">'+(n7?Math.round(ok7/n7*100)+' %':'–')+'</div><div class="sub">'+n7+' odpovědí</div></div><div class="card"><div class="k">Série dní</div><div class="v">'+streak()+'</div></div></div>';
+  // posledních 14 dní
+  h+='<h2>Posledních 14 dní</h2><div class="card"><svg viewBox="0 0 280 90" style="width:100%;height:auto">';
+  let mx=1;for(let d=T-13;d<=T;d++)mx=Math.max(mx,(db.days[d]||{}).n||0);
+  for(let k=0;k<14;k++){const d=T-13+k,x=db.days[d]||{n:0,ok:0},hh=x.n/mx*64,ho=x.ok/mx*64;
+    h+='<rect x="'+(k*20+3)+'" y="'+(72-hh)+'" width="14" height="'+hh+'" rx="2" fill="var(--acc2)"/><rect x="'+(k*20+3)+'" y="'+(72-ho)+'" width="14" height="'+ho+'" rx="2" fill="var(--acc)"/>';
+    if(k%2===1||k===13)h+='<text x="'+(k*20+10)+'" y="86" text-anchor="middle" font-size="8" fill="var(--mute)">'+fday(d)+'</text>';}
+  h+='</svg><div class="sub">tmavě správně, světle celkem</div></div>';
+  h+='<h2>Oblasti</h2><div class="card bars">';
+  for(const sec of secList()){const ts=topicsOf(sec);if(!ts.length)continue;const qs=ts.flatMap(t=>t.q);const k=qs.filter(q=>known(q.id)).length;const rd=ts.filter(t=>db.read[t.id]).length;const p=qs.length?k/qs.length:0;
+    h+='<div class="bar"><span>'+esc(secTitle(sec))+'<span class="sub"> · přečteno '+rd+'/'+ts.length+'</span></span><b style="text-align:right">'+Math.round(p*100)+' %</b><div class="pbar ok"><i style="width:'+p*100+'%"></i></div></div>';}
+  h+='</div>';
+  // výhled
+  const up=[0,0,0,0,0,0,0];CARDS.forEach(q=>{const c=st(q.id);if(c){const d=Math.max(0,c.d-T);if(d<7)up[d]++;}});
+  h+='<h2>Výhled opakování</h2><div class="card">'+up.map((n,k)=>'<div class="kv" style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line)"><span class="sub">'+(k===0?'dnes':(k===1?'zítra':fday(T+k)))+'</span><b>'+n+'</b></div>').join('')+'</div>';
+  $('#main').innerHTML=h;
+}
+
+/* ---------- Nastavení ---------- */
+function vSettings(){
+  header('Nastavení',true);
+  const s=db.settings;
+  let h='<h2>Učení</h2><div class="card"><label>Nových otázek denně</label><div class="seg">'+[5,10,15,20,30].map(n=>'<button data-newpd="'+n+'" aria-pressed="'+(s.newPerDay===n)+'">'+n+'</button>').join('')+'</div>';
+  h+='<label class="chk"><input type="checkbox" id="onlyRead"'+(s.onlyRead?' checked':'')+'> Nové otázky jen z přečtených témat</label></div>';
+  h+='<h2>Oblasti a pořadí</h2><div class="card">'+secList().filter(id=>id!=='VL').map((id,k,a)=>'<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)"><label class="chk" style="flex:1;margin:0"><input type="checkbox" data-secon="'+id+'"'+(s.off.includes(id)?'':' checked')+'> '+esc(secTitle(id))+'</label><button class="iconbtn" data-up="'+id+'"'+(k?'':' disabled')+'>↑</button></div>').join('')+'<div class="sub" style="margin-top:6px">Vypnuté oblasti se nezkoušejí. Pořadí určuje, co přijde na řadu ke čtení.</div></div>';
+  h+='<h2>Vlastní podklady</h2><div class="card"><div class="sub">Vlož vlastní témata a otázky ve stejném formátu jako soubory v <code>content/</code> (## VL-1 | Název, teorie, @otazky, Q:/A:, MC: s + a -).</div><textarea id="custom" class="code" placeholder="## VL-1 | Moje téma&#10;Text teorie…&#10;@otazky&#10;Q: Otázka?&#10;A: Odpověď.">'+esc(db.custom)+'</textarea><div class="actions"><button class="btn" data-act="savecustom">Uložit podklady</button></div></div>';
+  h+='<h2>Záloha pokroku</h2><div class="card"><div class="sub">Pokrok je uložený jen v tomto zařízení. Zálohu si ulož do souboru (iCloud, Disk, e-mail).</div><div class="actions"><button class="btn primary" data-act="export">Uložit zálohu</button><label class="btn" style="margin:0;color:var(--ink);font-size:16px">Obnovit ze souboru<input type="file" id="importf" accept=".json,application/json" hidden></label></div>';
+  h+='<div class="actions"><button class="btn danger" data-act="reset">Smazat veškerý pokrok</button></div></div>';
+  h+='<div class="foot">BadBrain '+APP_VERSION+' · obsah slouží k přípravě, rozhodující je vždy aktuální znění norem a předpisů.</div>';
+  $('#main').innerHTML=h;
+  $('#onlyRead').addEventListener('change',e=>{s.onlyRead=e.target.checked;persist();});
+  document.querySelectorAll('[data-secon]').forEach(c=>c.addEventListener('change',()=>{const id=c.dataset.secon;s.off=s.off.filter(x=>x!==id);if(!c.checked)s.off.push(id);persist();}));
+  $('#importf').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!x||!x.cards)throw 0;mergeDb(x);toast('Záloha obnovena.');await loadContent();render();}catch(err){toast('Soubor není platná záloha BadBrain.');}});
+}
+function mergeDb(x){
+  for(const id in x.cards){const a=db.cards[id],b=x.cards[id];if(!a||(b.s||0)>(a.s||0))db.cards[id]=b;}
+  Object.assign(db.read,x.read||{});
+  for(const k in (x.notes||{}))if(!db.notes[k])db.notes[k]=x.notes[k];
+  for(const d in (x.days||{})){const a=db.days[d],b=x.days[d];if(!a||b.n>a.n)db.days[d]=b;}
+  const seen=new Set(db.exams.map(e=>e.date+e.kind+e.score+e.topics));(x.exams||[]).forEach(e=>{if(!seen.has(e.date+e.kind+e.score+e.topics))db.exams.push(e);});
+  if(x.custom&&!db.custom)db.custom=x.custom;
+  persist();
+}
+async function exportDb(){
+  const name='badbrain-zaloha-'+dayIso(today())+'.json',blob=new Blob([JSON.stringify(db)],{type:'application/json'});
+  const file=new File([blob],name,{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});return;}catch(e){if(e.name==='AbortError')return;}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+
+/* ---------- události ---------- */
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button,[data-topic]');if(!b)return;
+  const d=b.dataset;
+  if(d.tab){hist=[];quiz=view==='quiz'?null:quiz;go(d.tab,null,false);return;}
+  if(d.topic){topicTab='th';go('topic',d.topic);return;}
+  if(d.ttab){topicTab=d.ttab;render();return;}
+  if(d.opt!=null&&quiz&&quiz.picked==null){quiz.picked=+d.opt;answer(quiz.picked===curQ().c?2:0);render();return;}
+  if(d.rate!=null){answer(+d.rate);nextQ();return;}
+  if(d.newpd){db.settings.newPerDay=+d.newpd;persist();render();return;}
+  if(d.exmin!=null){db.settings.examMin=+d.exmin;persist();render();return;}
+  if(d.up){const o=secList().filter(x=>x!=='VL'),k=o.indexOf(d.up);if(k>0){[o[k-1],o[k]]=[o[k],o[k-1]];db.settings.order=o;persist();render();}return;}
+  if(d.exscore!=null){exam.scores.push(+d.exscore);exam.i++;exam.stage='prep';exam.tStart=null;render();window.scrollTo(0,0);return;}
+  const act=d.act;if(!act)return;
+  switch(act){
+    case 'back':if(view==='quiz'&&quiz&&quiz.pos<quiz.list.length&&quiz.res.n&&!confirm('Ukončit zkoušení? Odpovědi už jsou uložené.'))return;if(view==='quiz')quiz=null;clearInterval(timerH);back();break;
+    case 'settings':go('settings');break;
+    case 'daily':{const due=dueCards(),nw=shuffle(newPool()).slice(0,newLeftToday());
+      // nové otázky drž pohromadě po tématech, ale promíchej s opakováním
+      const list=shuffle(due).concat(nw.sort((a,b)=>a.tid.localeCompare(b.tid)));startQuiz(list,'Denní dávka');break;}
+    case 'extra':{const nw=newPool().slice(0,10);startQuiz(nw,'Další nové otázky');break;}
+    case 'randtest':{const pool=CARDS.filter(q=>q.type==='mc'&&(db.read[q.tid]||!db.settings.onlyRead));startQuiz(shuffle(pool.length>=10?pool:CARDS.filter(q=>q.type==='mc')).slice(0,20),'Test 20 otázek',{srs:true});break;}
+    case 'mistakes':{const l=CARDS.filter(q=>{const c=st(q.id);return c&&(c.l>0||c.i<=1)&&c.n;});startQuiz(shuffle(l).slice(0,25),'Moje chyby');break;}
+    case 'topicquiz':{const t=TMAP[param];if(!db.read[t.id]){db.read[t.id]=Date.now();persist();}startQuiz(shuffle(t.q),t.id+' '+t.title);break;}
+    case 'markread':db.read[param]=Date.now();persist();toast('Téma přečteno. Otázky se přidají do denní dávky.');render();break;
+    case 'unread':delete db.read[param];persist();render();break;
+    case 'reveal':quiz.stage='a';render();break;
+    case 'qnext':nextQ();break;
+    case 'opentopic':topicTab='th';go('topic',curQ().tid);break;
+    case 'quizdone':{const f=quiz.from;quiz=null;hist=[];go(f||'today',null,false);break;}
+    case 'examstart':drawExam();break;
+    case 'examreveal':exam.stage='rev';clearInterval(timerH);render();break;
+    case 'examclose':exam=null;hist=[];go('exam',null,false);break;
+    case 'writtentest':{const l=shuffle(CARDS.filter(q=>q.type==='mc')).slice(0,30);startQuiz(l,'Písemný test',{srs:false,test:true});quiz.onDone=true;break;}
+    case 'savecustom':db.custom=$('#custom').value;persist();await loadContent();toast('Uloženo: '+TOPICS.filter(t=>t.sec==='VL').length+' vlastních témat.');render();break;
+    case 'export':exportDb();break;
+    case 'reset':if(confirm('Opravdu smazat veškerý pokrok, poznámky a historii? Obsah okruhů zůstane.')){const s=db.settings,c=db.custom;db={v:1,cards:{},read:{},notes:{},days:{},exams:[],settings:s,custom:c};persist();toast('Pokrok smazán.');render();}break;
+  }
+});
+// uložení výsledku písemného testu
+const _nextQ=nextQ;
+nextQ=function(){_nextQ();if(quiz&&quiz.test&&quiz.pos>=quiz.list.length&&!quiz.saved){const r=quiz.res;db.exams.push({date:new Date().toLocaleDateString('cs-CZ'),kind:'test',score:r.n?Math.round(r.ok/r.n*100):0,topics:r.ok+'/'+r.n+' správně'});quiz.saved=true;persist();}};
+window.addEventListener('popstate',()=>{});
+
+/* ---------- start ---------- */
+render();
+loadContent().then(()=>{const h=decodeURIComponent(location.hash.slice(1));if(TMAP[h]){view='topic';param=h;}render();});
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&loaded&&(view==='today'||view==='stats'))render();});
+</script>
+</body>
+</html>
