@@ -1,6 +1,6 @@
 // Service worker: aplikace běží i offline.
 // Strategie „nejdřív síť“: online se vždy načte aktuální verze (i opravená teorie), mezipaměť slouží jen bez připojení.
-const CACHE = 'badbrain-v3';
+const CACHE = 'badbrain-v4';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png',
   'content/MO.md', 'content/BM.md', 'content/OM.md', 'content/IK.md', 'content/BZ.md', 'content/OD.md'];
 
